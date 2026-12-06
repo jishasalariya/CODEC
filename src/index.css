@@ -1,0 +1,95 @@
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #F4F2EC;
+  --color-canvas-elevated: #ECE9E0;
+  --color-navy: #172B4D;
+  --color-royal: #356AE6;
+  --color-ice: #B9D8FF;
+  --color-orange: #FFB86B;
+
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #F4F2EC;
+    color: #172B4D;
+    font-family: var(--font-sans);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.03em;
+  }
+}
+
+.bg-editorial-grid {
+  background-image:
+    linear-gradient(to right, rgba(23, 43, 77, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(23, 43, 77, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-editorial-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(244, 242, 236, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 242, 236, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+:focus-visible {
+  outline: 2px solid #356AE6;
+  outline-offset: 2px;
+}
+
+.nav-link-underline {
+  position: relative;
+}
+.nav-link-underline::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 100%;
+  height: 1.5px;
+  background-color: #356AE6;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.nav-link-underline:hover::after,
+.nav-link-underline[data-active='true']::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+/* Smooth infinite editorial marquee */
+@keyframes codec-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-codec-marquee {
+  display: flex;
+  width: max-content;
+  animation: codec-marquee 32s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-codec-marquee {
+    animation: none;
+  }
+}
