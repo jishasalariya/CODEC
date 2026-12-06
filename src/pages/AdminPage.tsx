@@ -4,6 +4,7 @@ import {
   CalendarPlus,
   CheckCircle2,
   ClipboardList,
+  Database,
   Download,
   Lock,
   LogOut,
@@ -18,14 +19,17 @@ interface AdminPageProps {
   events: ClubEvent[];
   registrations: EventRegistration[];
   isAuthenticated: boolean;
-  onLogin: (email: string, password: string) => boolean;
-  onLogout: () => void;
-  onAddEvent: (ev: Omit<ClubEvent, 'id' | 'isCustom'>) => void;
-  onToggleRegistration: (eventId: string) => void;
-  onToggleStatus: (eventId: string) => void;
-  onDeleteEvent: (eventId: string) => void;
-  onResetDefaults: () => void;
-  onDeleteRegistration: (regId: string) => void;
+  adminEmail: string | null;
+  isSupabaseConfigured: boolean;
+  dbError: string | null;
+  onLogin: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  onLogout: () => Promise<void>;
+  onAddEvent: (ev: Omit<ClubEvent, 'id' | 'isCustom'>) => Promise<unknown>;
+  onToggleRegistration: (eventId: string) => Promise<void>;
+  onToggleStatus: (eventId: string) => Promise<void>;
+  onDeleteEvent: (eventId: string) => Promise<void>;
+  onResetDefaults: () => Promise<void>;
+  onDeleteRegistration: (regId: string) => Promise<void>;
   onNavigate: (route: PageRoute) => void;
 }
 
@@ -35,6 +39,9 @@ export function AdminPage({
   events,
   registrations,
   isAuthenticated,
+  adminEmail,
+  isSupabaseConfigured,
+  dbError,
   onLogin,
   onLogout,
   onAddEvent,
@@ -48,6 +55,7 @@ export function AdminPage({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [authError, setAuthError] = useState('');
+  const [signingIn, setSigningIn] = useState(false);
   const [activeTab, setActiveTab] = useState<AdminTab>('create');
 
   const [title, setTitle] = useState('');
@@ -61,22 +69,25 @@ export function AdminPage({
   const [tracks, setTracks] = useState('Web Systems, Applied AI, Open Innovation');
   const [description, setDescription] = useState('');
   const [registrationOpen, setRegistrationOpen] = useState(true);
+  const [publishing, setPublishing] = useState(false);
   const [createdBanner, setCreatedBanner] = useState<string | null>(null);
   const [selectedEventFilter, setSelectedEventFilter] = useState<string>('ALL');
 
-  const handleLoginSubmit = (e: FormEvent) => {
+  const handleLoginSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const ok = onLogin(email, password);
-    if (!ok) {
-      setAuthError('Invalid credentials. Use the official CODEC Admin login below.');
-    } else {
-      setAuthError('');
+    setSigningIn(true);
+    setAuthError('');
+    const res = await onLogin(email, password);
+    if (!res.ok) {
+      setAuthError(res.error || 'Invalid credentials.');
     }
+    setSigningIn(false);
   };
 
-  const handleCreateEvent = (e: FormEvent) => {
+  const handleCreateEvent = async (e: FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !date.trim()) return;
+    if (!title.trim() || !date.trim() || publishing) return;
+    setPublishing(true);
 
     const trackList = tracks
       .split(',')
@@ -87,35 +98,39 @@ export function AdminPage({
       .map((s) => s.trim())
       .filter(Boolean);
 
-    onAddEvent({
-      title: title.trim(),
-      subtitle: subtitle.trim() || 'Official CODEC campus event.',
-      category,
-      status,
-      registrationOpen: status === 'Upcoming' ? registrationOpen : false,
-      date: date.trim(),
-      time: time.trim() || (status === 'Upcoming' ? 'Schedule TBA' : 'Completed'),
-      venue: venue.trim() || 'SUAS Indore',
-      tagVariant: status === 'Upcoming' ? 'apricot' : 'ink',
-      tagLabel: status === 'Upcoming' ? 'UPCOMING EVENT' : 'ORGANIZED EVENT',
-      speakers: speakerList.length ? speakerList : ['CODEC Core Committee'],
-      tracks: trackList.length ? trackList : ['General'],
-      description:
-        description.trim() ||
-        'Organized by CODEC at Symbiosis University of Applied Sciences, Indore.',
-      agenda: [],
-      prerequisites:
-        status === 'Upcoming'
-          ? 'Open to students. Register directly on the CODEC website.'
-          : 'Completed campus event archive.',
-    });
+    try {
+      await onAddEvent({
+        title: title.trim(),
+        subtitle: subtitle.trim() || 'Official CODEC campus event.',
+        category,
+        status,
+        registrationOpen: status === 'Upcoming' ? registrationOpen : false,
+        date: date.trim(),
+        time: time.trim() || (status === 'Upcoming' ? 'Schedule TBA' : 'Completed'),
+        venue: venue.trim() || 'SUAS Indore',
+        tagVariant: status === 'Upcoming' ? 'apricot' : 'ink',
+        tagLabel: status === 'Upcoming' ? 'UPCOMING EVENT' : 'ORGANIZED EVENT',
+        speakers: speakerList.length ? speakerList : ['CODEC Core Committee'],
+        tracks: trackList.length ? trackList : ['General'],
+        description:
+          description.trim() ||
+          'Organized by CODEC at Symbiosis University of Applied Sciences, Indore.',
+        agenda: [],
+        prerequisites:
+          status === 'Upcoming'
+            ? 'Open to students. Register directly on the CODEC website.'
+            : 'Completed campus event archive.',
+      });
 
-    setCreatedBanner(title.trim());
-    setTitle('');
-    setSubtitle('');
-    setDate('');
-    setTime('');
-    setDescription('');
+      setCreatedBanner(title.trim());
+      setTitle('');
+      setSubtitle('');
+      setDate('');
+      setTime('');
+      setDescription('');
+    } finally {
+      setPublishing(false);
+    }
   };
 
   const filteredRegistrations =
@@ -150,16 +165,30 @@ export function AdminPage({
     return (
       <div className="bg-[#F7F5F2] bg-editorial-grid py-16 sm:py-24 px-5">
         <div className="mx-auto max-w-md rounded-3xl border border-[#141318]/14 bg-[#F7F5F2] p-7 sm:p-9">
-          <div className="inline-flex items-center gap-2 rounded-full bg-[#EAE6FF] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#141318]">
-            <Lock className="h-3.5 w-3.5 text-[#634AE2]" />
-            CODEC Core Access
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full bg-[#EAE6FF] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#141318]">
+              <Lock className="h-3.5 w-3.5 text-[#634AE2]" />
+              CODEC Core Access
+            </span>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-semibold ${
+                isSupabaseConfigured
+                  ? 'bg-emerald-500/15 text-emerald-800'
+                  : 'bg-[#F4C095]/70 text-[#141318]'
+              }`}
+            >
+              <Database className="h-3 w-3" />
+              {isSupabaseConfigured ? 'Supabase Live' : 'Local Fallback'}
+            </span>
           </div>
+
           <h1 className="mt-4 font-display text-3xl font-bold tracking-[-0.03em] text-[#141318]">
             Admin Portal Sign-In
           </h1>
           <p className="mt-2 text-sm text-[#141318]/75">
-            Log in to publish past or upcoming events, open website registrations, and review
-            participant entries.
+            {isSupabaseConfigured
+              ? 'Sign in with your Supabase Auth admin email & password to manage events and registrations.'
+              : 'Running in local preview mode. Add VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY in .env.local to connect Supabase.'}
           </p>
 
           <form onSubmit={handleLoginSubmit} className="mt-6 space-y-4">
@@ -199,33 +228,37 @@ export function AdminPage({
 
             <button
               type="submit"
-              className="w-full rounded-full bg-[#141318] px-6 py-3 text-sm font-semibold text-[#F7F5F2] hover:bg-[#634AE2] transition-colors cursor-pointer"
+              disabled={signingIn}
+              className="w-full rounded-full bg-[#141318] px-6 py-3 text-sm font-semibold text-[#F7F5F2] hover:bg-[#634AE2] disabled:opacity-50 transition-colors cursor-pointer"
             >
-              Sign In to Admin Portal
+              {signingIn ? 'Signing In...' : 'Sign In to Admin Portal'}
             </button>
           </form>
 
-          <div className="mt-6 rounded-2xl border border-[#141318]/10 bg-[#EFECE6]/85 p-4 text-xs text-[#141318]/75 space-y-2">
-            <div className="font-semibold text-[#141318]">Club Executive Credentials</div>
-            <div>
-              Email: <code className="font-mono text-[#634AE2]">{ADMIN_DEMO_CREDENTIALS.email}</code>
+          {!isSupabaseConfigured && (
+            <div className="mt-6 rounded-2xl border border-[#141318]/10 bg-[#EFECE6]/85 p-4 text-xs text-[#141318]/75 space-y-2">
+              <div className="font-semibold text-[#141318]">Local Preview Credentials</div>
+              <div>
+                Email:{' '}
+                <code className="font-mono text-[#634AE2]">{ADMIN_DEMO_CREDENTIALS.email}</code>
+              </div>
+              <div>
+                Password:{' '}
+                <code className="font-mono text-[#634AE2]">{ADMIN_DEMO_CREDENTIALS.password}</code>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setEmail(ADMIN_DEMO_CREDENTIALS.email);
+                  setPassword(ADMIN_DEMO_CREDENTIALS.password);
+                  setAuthError('');
+                }}
+                className="mt-1 inline-flex items-center rounded-full border border-[#141318]/20 bg-white/80 px-3 py-1 text-[11px] font-semibold text-[#141318] hover:border-[#634AE2] cursor-pointer"
+              >
+                Auto-fill Local Credentials
+              </button>
             </div>
-            <div>
-              Password:{' '}
-              <code className="font-mono text-[#634AE2]">{ADMIN_DEMO_CREDENTIALS.password}</code>
-            </div>
-            <button
-              type="button"
-              onClick={() => {
-                setEmail(ADMIN_DEMO_CREDENTIALS.email);
-                setPassword(ADMIN_DEMO_CREDENTIALS.password);
-                setAuthError('');
-              }}
-              className="mt-1 inline-flex items-center rounded-full border border-[#141318]/20 bg-white/80 px-3 py-1 text-[11px] font-semibold text-[#141318] hover:border-[#634AE2] cursor-pointer"
-            >
-              Auto-fill Credentials
-            </button>
-          </div>
+          )}
         </div>
       </div>
     );
@@ -237,9 +270,21 @@ export function AdminPage({
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-10">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#EAE6FF] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#141318]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#634AE2]" />
-                Authenticated Admin Console
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-2 rounded-full bg-[#EAE6FF] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#141318]">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#634AE2]" />
+                  Authenticated Admin {adminEmail ? `• ${adminEmail}` : ''}
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold ${
+                    isSupabaseConfigured
+                      ? 'bg-emerald-500/15 text-emerald-800'
+                      : 'bg-[#F4C095]/80 text-[#141318]'
+                  }`}
+                >
+                  <Database className="h-3 w-3" />
+                  {isSupabaseConfigured ? 'Connected to Supabase Postgres' : 'Local Storage Mode'}
+                </span>
               </div>
               <h1 className="mt-2.5 font-display text-3xl sm:text-4xl font-bold tracking-[-0.03em] text-[#141318]">
                 CODEC Event &amp; Registration Manager
@@ -256,7 +301,7 @@ export function AdminPage({
               </button>
               <button
                 type="button"
-                onClick={onLogout}
+                onClick={() => void onLogout()}
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#141318] px-4 py-2 text-xs font-semibold text-[#F7F5F2] hover:bg-[#634AE2] cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" />
@@ -264,6 +309,12 @@ export function AdminPage({
               </button>
             </div>
           </div>
+
+          {dbError && (
+            <div className="mt-5 rounded-2xl border border-red-500/30 bg-red-500/10 p-4 text-xs font-medium text-red-900">
+              {dbError}
+            </div>
+          )}
 
           <div className="mt-8 flex flex-wrap gap-2">
             {[
@@ -477,10 +528,11 @@ export function AdminPage({
 
               <button
                 type="submit"
-                className="inline-flex items-center gap-2 rounded-full bg-[#141318] px-7 py-3 text-sm font-semibold text-[#F7F5F2] hover:bg-[#634AE2] transition-colors cursor-pointer"
+                disabled={publishing}
+                className="inline-flex items-center gap-2 rounded-full bg-[#141318] px-7 py-3 text-sm font-semibold text-[#F7F5F2] hover:bg-[#634AE2] disabled:opacity-50 transition-colors cursor-pointer"
               >
                 <CalendarPlus className="h-4 w-4" />
-                <span>Publish Event</span>
+                <span>{publishing ? 'Publishing...' : 'Publish Event'}</span>
               </button>
             </form>
           </motion.div>
@@ -494,11 +546,11 @@ export function AdminPage({
               </h2>
               <button
                 type="button"
-                onClick={onResetDefaults}
+                onClick={() => void onResetDefaults()}
                 className="inline-flex items-center gap-1.5 rounded-full border border-[#141318]/20 bg-white/80 px-4 py-2 text-xs font-semibold text-[#141318] hover:border-[#141318] cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reset Default Events
+                Seed / Reset Default Events
               </button>
             </div>
 
@@ -531,7 +583,7 @@ export function AdminPage({
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => onToggleStatus(ev.id)}
+                      onClick={() => void onToggleStatus(ev.id)}
                       className="rounded-full border border-[#141318]/15 bg-[#F7F5F2] px-3.5 py-1.5 text-xs font-semibold text-[#141318] hover:border-[#634AE2] cursor-pointer"
                     >
                       Mark as {ev.status === 'Upcoming' ? 'Organized' : 'Upcoming'}
@@ -539,7 +591,7 @@ export function AdminPage({
 
                     <button
                       type="button"
-                      onClick={() => onToggleRegistration(ev.id)}
+                      onClick={() => void onToggleRegistration(ev.id)}
                       className={`rounded-full px-3.5 py-1.5 text-xs font-semibold cursor-pointer ${
                         ev.registrationOpen
                           ? 'bg-[#634AE2] text-[#F7F5F2]'
@@ -551,7 +603,7 @@ export function AdminPage({
 
                     <button
                       type="button"
-                      onClick={() => onDeleteEvent(ev.id)}
+                      onClick={() => void onDeleteEvent(ev.id)}
                       aria-label={`Delete ${ev.title}`}
                       className="rounded-full border border-red-500/25 p-2 text-red-700 hover:bg-red-500/10 cursor-pointer"
                     >
@@ -648,7 +700,7 @@ export function AdminPage({
                         <td className="px-4 py-3 text-right">
                           <button
                             type="button"
-                            onClick={() => onDeleteRegistration(reg.id)}
+                            onClick={() => void onDeleteRegistration(reg.id)}
                             aria-label={`Remove registration for ${reg.name}`}
                             className="rounded-full p-1.5 text-red-700 hover:bg-red-500/10 cursor-pointer"
                           >

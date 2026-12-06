@@ -33,6 +33,9 @@ export function App() {
     events,
     registrations,
     isAdminAuthenticated,
+    adminEmail,
+    isSupabaseConfigured,
+    dbError,
     addEvent,
     toggleEventRegistration,
     toggleEventStatus,
@@ -170,6 +173,9 @@ export function App() {
                 events={events}
                 registrations={registrations}
                 isAuthenticated={isAdminAuthenticated}
+                adminEmail={adminEmail}
+                isSupabaseConfigured={isSupabaseConfigured}
+                dbError={dbError}
                 onLogin={loginAdmin}
                 onLogout={logoutAdmin}
                 onAddEvent={addEvent}

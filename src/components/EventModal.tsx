@@ -6,7 +6,7 @@ import type { ClubEvent, EventRegistration } from '../data/clubData';
 interface EventModalProps {
   event: ClubEvent | null;
   onClose: () => void;
-  onRegister: (registration: Omit<EventRegistration, 'id' | 'submittedAt'>) => void;
+  onRegister: (registration: Omit<EventRegistration, 'id' | 'submittedAt'>) => Promise<unknown>;
 }
 
 export function EventModal({ event, onClose, onRegister }: EventModalProps) {
@@ -16,9 +16,13 @@ export function EventModal({ event, onClose, onRegister }: EventModalProps) {
   const [year, setYear] = useState('Second Year');
   const [track, setTrack] = useState('');
   const [registered, setRegistered] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   useEffect(() => {
     setRegistered(false);
+    setSubmitting(false);
+    setSubmitError('');
     setName('');
     setEmail('');
     setEnrollment('');
@@ -35,19 +39,29 @@ export function EventModal({ event, onClose, onRegister }: EventModalProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [event, onClose]);
 
-  const handleSubmit = (e: FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!event || !name.trim() || !email.trim()) return;
-    onRegister({
-      eventId: event.id,
-      eventTitle: event.title,
-      name: name.trim(),
-      email: email.trim(),
-      enrollment: enrollment.trim() || 'SUAS Student',
-      year,
-      track: track || event.tracks[0] || 'General',
-    });
-    setRegistered(true);
+    if (!event || !name.trim() || !email.trim() || submitting) return;
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      await onRegister({
+        eventId: event.id,
+        eventTitle: event.title,
+        name: name.trim(),
+        email: email.trim(),
+        enrollment: enrollment.trim() || 'SUAS Student',
+        year,
+        track: track || event.tracks[0] || 'General',
+      });
+      setRegistered(true);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : 'Unable to save registration right now.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -267,11 +281,17 @@ export function EventModal({ event, onClose, onRegister }: EventModalProps) {
                         ))}
                       </select>
                     )}
+                    {submitError && (
+                      <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2 text-xs text-red-800">
+                        {submitError}
+                      </div>
+                    )}
                     <button
                       type="submit"
-                      className="w-full rounded-full bg-[#141318] px-6 py-3 text-sm font-semibold text-[#F7F5F2] transition-colors hover:bg-[#634AE2] cursor-pointer"
+                      disabled={submitting}
+                      className="w-full rounded-full bg-[#141318] px-6 py-3 text-sm font-semibold text-[#F7F5F2] transition-colors hover:bg-[#634AE2] disabled:opacity-50 cursor-pointer"
                     >
-                      Submit Registration • {event.date}
+                      {submitting ? 'Submitting...' : `Submit Registration • ${event.date}`}
                     </button>
                   </form>
                 )}
