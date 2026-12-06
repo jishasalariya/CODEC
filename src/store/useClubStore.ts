@@ -5,7 +5,7 @@ import {
   type EventRegistration,
 } from '../data/clubData';
 
-const EVENTS_KEY = 'codec_suas_events_v1';
+const EVENTS_KEY = 'codec_suas_events_v2';
 const REGISTRATIONS_KEY = 'codec_suas_registrations_v1';
 const ADMIN_AUTH_KEY = 'codec_suas_admin_session_v1';
 
@@ -89,7 +89,7 @@ export function useClubStore() {
           status: nextStatus,
           registrationOpen: nextStatus === 'Upcoming',
           tagLabel: nextStatus === 'Upcoming' ? 'UPCOMING EVENT' : 'ORGANIZED EVENT',
-          tagVariant: nextStatus === 'Upcoming' ? 'orange' : 'navy',
+          tagVariant: nextStatus === 'Upcoming' ? 'apricot' : 'ink',
         };
       })
     );

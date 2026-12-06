@@ -13,7 +13,7 @@ export interface ClubEvent {
   date: string;
   time: string;
   venue: string;
-  tagVariant: 'ice' | 'orange' | 'navy';
+  tagVariant: 'lavender' | 'apricot' | 'ink';
   tagLabel: string;
   speakers: string[];
   tracks: string[];
@@ -68,7 +68,7 @@ export interface FacultyCoordinator {
   bio: string;
   portraitSeed: number;
   portraitVariant: 'arch' | 'bauhaus' | 'grid' | 'prism';
-  accentColor: '#356AE6' | '#FFB86B' | '#B9D8FF';
+  accentColor: '#634AE2' | '#EB5E9B' | '#F4C095';
 }
 
 export interface Member {
@@ -84,7 +84,7 @@ export interface Member {
   linkedin: string;
   portraitSeed: number;
   portraitVariant: 'arch' | 'bauhaus' | 'grid' | 'prism';
-  accentColor: '#356AE6' | '#FFB86B' | '#B9D8FF';
+  accentColor: '#634AE2' | '#EB5E9B' | '#F4C095';
 }
 
 export const DEFAULT_EVENTS: ClubEvent[] = [
@@ -100,7 +100,7 @@ export const DEFAULT_EVENTS: ClubEvent[] = [
     date: 'February 2027',
     time: 'Flagship Hackathon Edition',
     venue: 'Symbiosis University of Applied Sciences, Indore',
-    tagVariant: 'orange',
+    tagVariant: 'apricot',
     tagLabel: 'UPCOMING • FEB 2027',
     speakers: ['CODEC Core Committee', 'Technical Mentors & Jury'],
     tracks: [
@@ -129,7 +129,7 @@ export const DEFAULT_EVENTS: ClubEvent[] = [
     date: 'Organized',
     time: 'Campus Qualifier',
     venue: 'SUAS Indore Auditorium & Labs',
-    tagVariant: 'navy',
+    tagVariant: 'ink',
     tagLabel: 'ORGANIZED EVENT',
     speakers: ['Faculty Jury Panel', 'CODEC Technical Committee'],
     tracks: ['Software Edition', 'Hardware & IoT', 'Civic & Social Innovation'],
@@ -153,7 +153,7 @@ export const DEFAULT_EVENTS: ClubEvent[] = [
     date: 'Organized',
     time: 'Multi-Round Challenge',
     venue: 'SUAS Indore Auditorium & Computer Labs',
-    tagVariant: 'navy',
+    tagVariant: 'ink',
     tagLabel: 'ORGANIZED EVENT',
     speakers: ['CODEC Core Committee', 'Technical & Web Dev Teams'],
     tracks: ['Logic & Cipher Stages', 'Live Debugging', 'System Escape Rounds'],
@@ -176,7 +176,7 @@ export const DEFAULT_EVENTS: ClubEvent[] = [
     date: 'Upcoming',
     time: 'Schedule TBA',
     venue: 'SUAS Indore Computer Lab',
-    tagVariant: 'ice',
+    tagVariant: 'lavender',
     tagLabel: 'UPCOMING WORKSHOP',
     speakers: ['Tanishka Gupta', 'Naman Khatri', 'Jisha Salariya'],
     tracks: ['React & TypeScript', 'Responsive Layouts', 'Production Deployment'],
@@ -198,7 +198,7 @@ export const DEFAULT_EVENTS: ClubEvent[] = [
     date: 'Upcoming',
     time: 'Schedule TBA',
     venue: 'SUAS Indore Media Studio',
-    tagVariant: 'ice',
+    tagVariant: 'lavender',
     tagLabel: 'UPCOMING WORKSHOP',
     speakers: ['Tanisha Patidar', 'Vinay Pratap Singh'],
     tracks: ['Brand Systems', 'Motion Teasers', 'Campus Campaigns'],
@@ -295,7 +295,7 @@ export const FACULTY_COORDINATORS: FacultyCoordinator[] = [
     bio: 'Provides academic leadership, institutional guidance, and mentorship supporting CODEC’s technical initiatives and campus hackathons.',
     portraitSeed: 25,
     portraitVariant: 'arch',
-    accentColor: '#356AE6',
+    accentColor: '#634AE2',
   },
   {
     id: 'dr-ankita-jain',
@@ -305,12 +305,11 @@ export const FACULTY_COORDINATORS: FacultyCoordinator[] = [
     bio: 'Mentors student leadership and guides technical programs, qualifiers, and collaborative engineering events under CODEC.',
     portraitSeed: 26,
     portraitVariant: 'prism',
-    accentColor: '#FFB86B',
+    accentColor: '#EB5E9B',
   },
 ];
 
 export const CLUB_MEMBERS: Member[] = [
-  // CORE COMMITTEE (7)
   {
     id: 'suyash-vasal-jain',
     name: 'Suyash Vasal Jain',
@@ -324,7 +323,7 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 1,
     portraitVariant: 'arch',
-    accentColor: '#356AE6',
+    accentColor: '#634AE2',
   },
   {
     id: 'aditi-nigam',
@@ -339,7 +338,7 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 2,
     portraitVariant: 'bauhaus',
-    accentColor: '#FFB86B',
+    accentColor: '#EB5E9B',
   },
   {
     id: 'yash-upadhyay',
@@ -354,7 +353,7 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 3,
     portraitVariant: 'grid',
-    accentColor: '#B9D8FF',
+    accentColor: '#F4C095',
   },
   {
     id: 'tanishka-gupta',
@@ -369,7 +368,7 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 4,
     portraitVariant: 'prism',
-    accentColor: '#356AE6',
+    accentColor: '#634AE2',
   },
   {
     id: 'tanisha-patidar',
@@ -384,7 +383,7 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 5,
     portraitVariant: 'bauhaus',
-    accentColor: '#FFB86B',
+    accentColor: '#EB5E9B',
   },
   {
     id: 'soumya-ojha',
@@ -399,7 +398,7 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 6,
     portraitVariant: 'arch',
-    accentColor: '#B9D8FF',
+    accentColor: '#F4C095',
   },
   {
     id: 'vinay-pratap-singh',
@@ -414,10 +413,9 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 7,
     portraitVariant: 'grid',
-    accentColor: '#356AE6',
+    accentColor: '#634AE2',
   },
 
-  // WEB DEVELOPMENT TEAM (4)
   {
     id: 'naman-khatri',
     name: 'Naman Khatri',
@@ -431,7 +429,7 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 8,
     portraitVariant: 'grid',
-    accentColor: '#356AE6',
+    accentColor: '#634AE2',
   },
   {
     id: 'jisha-salariya',
@@ -446,7 +444,7 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 9,
     portraitVariant: 'arch',
-    accentColor: '#B9D8FF',
+    accentColor: '#EB5E9B',
   },
   {
     id: 'shourya-mehta',
@@ -461,7 +459,7 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 10,
     portraitVariant: 'prism',
-    accentColor: '#FFB86B',
+    accentColor: '#F4C095',
   },
   {
     id: 'burhanuddin-tankiwala',
@@ -476,10 +474,9 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 11,
     portraitVariant: 'bauhaus',
-    accentColor: '#356AE6',
+    accentColor: '#634AE2',
   },
 
-  // MEDIA TEAM (4)
   {
     id: 'taksha-patidar',
     name: 'Taksha Patidar',
@@ -493,7 +490,7 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 12,
     portraitVariant: 'bauhaus',
-    accentColor: '#FFB86B',
+    accentColor: '#EB5E9B',
   },
   {
     id: 'keshavi-vyas',
@@ -508,7 +505,7 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 13,
     portraitVariant: 'arch',
-    accentColor: '#B9D8FF',
+    accentColor: '#F4C095',
   },
   {
     id: 'hardik-sharma',
@@ -523,7 +520,7 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 14,
     portraitVariant: 'prism',
-    accentColor: '#356AE6',
+    accentColor: '#634AE2',
   },
   {
     id: 'mihir-songara',
@@ -538,10 +535,9 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 15,
     portraitVariant: 'grid',
-    accentColor: '#FFB86B',
+    accentColor: '#EB5E9B',
   },
 
-  // MANAGEMENT TEAM (4)
   {
     id: 'garima-tilwankar',
     name: 'Garima Tilwankar',
@@ -555,7 +551,7 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 16,
     portraitVariant: 'arch',
-    accentColor: '#B9D8FF',
+    accentColor: '#F4C095',
   },
   {
     id: 'jashndeep-singh-bhatia',
@@ -570,7 +566,7 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 17,
     portraitVariant: 'grid',
-    accentColor: '#356AE6',
+    accentColor: '#634AE2',
   },
   {
     id: 'kanishka-jaiswal',
@@ -585,7 +581,7 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 18,
     portraitVariant: 'bauhaus',
-    accentColor: '#FFB86B',
+    accentColor: '#EB5E9B',
   },
   {
     id: 'vedaant-joshi',
@@ -600,10 +596,9 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 19,
     portraitVariant: 'prism',
-    accentColor: '#B9D8FF',
+    accentColor: '#F4C095',
   },
 
-  // MARKETING TEAM (4)
   {
     id: 'tanishka-sablok',
     name: 'Tanishka Sablok',
@@ -617,7 +612,7 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 20,
     portraitVariant: 'prism',
-    accentColor: '#FFB86B',
+    accentColor: '#EB5E9B',
   },
   {
     id: 'divya-kumar-ojha',
@@ -632,7 +627,7 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 21,
     portraitVariant: 'grid',
-    accentColor: '#356AE6',
+    accentColor: '#634AE2',
   },
   {
     id: 'shourya-joshi',
@@ -647,7 +642,7 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 22,
     portraitVariant: 'arch',
-    accentColor: '#B9D8FF',
+    accentColor: '#F4C095',
   },
   {
     id: 'asmi-rajnor',
@@ -662,6 +657,6 @@ export const CLUB_MEMBERS: Member[] = [
     linkedin: 'https://linkedin.com',
     portraitSeed: 23,
     portraitVariant: 'bauhaus',
-    accentColor: '#FFB86B',
+    accentColor: '#EB5E9B',
   },
 ];

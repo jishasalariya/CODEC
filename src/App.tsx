@@ -12,10 +12,12 @@ import { MembersPage } from './pages/MembersPage';
 import { AdminPage } from './pages/AdminPage';
 
 function parseInitialLocation(): { route: PageRoute; section: string } {
-  const hash = window.location.hash.replace('#', '');
-  if (hash === 'events') return { route: 'events', section: '' };
-  if (hash === 'members') return { route: 'members', section: '' };
-  if (hash === 'admin') return { route: 'admin', section: '' };
+  const path = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  const hash = window.location.hash.replace('#', '').toLowerCase();
+
+  if (path === '/admin' || hash === 'admin') return { route: 'admin', section: '' };
+  if (path === '/events' || hash === 'events') return { route: 'events', section: '' };
+  if (path === '/members' || hash === 'members') return { route: 'members', section: '' };
   if (hash === 'about') return { route: 'home', section: 'about' };
   return { route: 'home', section: '' };
 }
@@ -25,7 +27,7 @@ export function App() {
   const [route, setRoute] = useState<PageRoute>(initial.route);
   const [activeSection, setActiveSection] = useState<string>(initial.section);
   const [selectedEvent, setSelectedEvent] = useState<ClubEvent | null>(null);
-  const [showIntro, setShowIntro] = useState<boolean>(true);
+  const [showIntro, setShowIntro] = useState<boolean>(initial.route !== 'admin');
 
   const {
     events,
@@ -46,9 +48,15 @@ export function App() {
     setRoute(nextRoute);
     setActiveSection(sectionId ?? '');
 
-    const targetHash = sectionId ? `#${sectionId}` : `#${nextRoute}`;
-    if (window.location.hash !== targetHash) {
-      window.history.pushState(null, '', targetHash);
+    const targetUrl =
+      nextRoute === 'home'
+        ? sectionId
+          ? `/#${sectionId}`
+          : '/'
+        : `/${nextRoute}`;
+
+    if (window.location.pathname + window.location.hash !== targetUrl) {
+      window.history.pushState(null, '', targetUrl);
     }
 
     if (sectionId) {
@@ -62,13 +70,20 @@ export function App() {
   };
 
   useEffect(() => {
-    const onHashChange = () => {
+    const syncLocation = () => {
       const parsed = parseInitialLocation();
       setRoute(parsed.route);
       setActiveSection(parsed.section);
+      if (parsed.route === 'admin') {
+        setShowIntro(false);
+      }
     };
-    window.addEventListener('hashchange', onHashChange);
-    return () => window.removeEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', syncLocation);
+    window.addEventListener('popstate', syncLocation);
+    return () => {
+      window.removeEventListener('hashchange', syncLocation);
+      window.removeEventListener('popstate', syncLocation);
+    };
   }, []);
 
   useEffect(() => {
@@ -98,17 +113,12 @@ export function App() {
   }, [route]);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F4F2EC] text-[#172B4D]">
+    <div className="min-h-screen flex flex-col bg-[#F7F5F2] text-[#141318]">
       <AnimatePresence>
         {showIntro && <LogoIntro onComplete={() => setShowIntro(false)} />}
       </AnimatePresence>
 
-      <Navbar
-        activeRoute={route}
-        activeSection={activeSection}
-        isAdmin={isAdminAuthenticated}
-        onNavigate={navigate}
-      />
+      <Navbar activeRoute={route} activeSection={activeSection} onNavigate={navigate} />
 
       <main className="flex-1">
         <AnimatePresence mode="wait">
@@ -132,11 +142,7 @@ export function App() {
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
             >
-              <EventsPage
-                events={events}
-                onSelectEvent={setSelectedEvent}
-                onNavigate={navigate}
-              />
+              <EventsPage events={events} onSelectEvent={setSelectedEvent} />
             </motion.div>
           )}
 
